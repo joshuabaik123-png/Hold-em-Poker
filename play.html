@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a18"><title>Hold'em Duo — Poker dengan Chip Virtual</title>
+<style>
+:root{--bg:#0d1513;--panel:#17231f;--panel2:#20352b;--line:#365044;--text:#f3f6f0;--muted:#a9b8ad;--green:#a4e8b3;--gold:#f2d58b;--red:#f08b82}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b352a 0,#0d1513 58%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select{font:inherit}
+.wrap{max-width:1100px;margin:auto;padding:20px 15px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.brand{font-size:22px;font-weight:950;letter-spacing:.04em}.brand span{color:var(--green)}.sub,.tiny{font-size:12px;color:var(--muted)}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:var(--green);font-size:12px}
+.panel{background:linear-gradient(145deg,#192720,#121d18);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 12px 30px #0003}h1,h2,h3,p{margin-top:0}h2{font-size:18px;margin-bottom:12px}h3{font-size:14px;color:var(--muted);margin-bottom:8px}
+button{border:1px solid var(--line);background:#263b31;color:var(--text);padding:10px 13px;border-radius:11px;font-weight:750;cursor:pointer;transition:.15s}button:hover{filter:brightness(1.14);transform:translateY(-1px)}button:disabled{opacity:.38;cursor:not-allowed;transform:none}.primary{background:var(--green);color:#102016;border-color:var(--green)}.gold{background:#66542b;border-color:#927a42}.danger{background:#512b2a;border-color:#78413e}.quiet{background:transparent}.actions{display:flex;gap:8px;flex-wrap:wrap}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d1713;color:var(--text);outline:none}.field input:focus,.field select:focus{border-color:var(--green)}
+#setup{max-width:650px;margin:8vh auto 0}.setuphero{text-align:center;padding:28px 18px}.suit{font-size:46px;color:var(--green)}.setuphero h1{font-size:clamp(28px,6vw,42px);margin:4px 0}.setuphero p{color:var(--muted);max-width:470px;margin:0 auto}.setupgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.startbtn{width:100%;padding:14px;font-size:17px;margin-top:8px}.note{background:#0e1914;border:1px solid var(--line);padding:11px 12px;border-radius:11px;color:var(--muted);font-size:12px;margin-top:14px}
+#game{display:none}.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.player{background:linear-gradient(145deg,#192720,#121d18);border:1px solid var(--line);border-radius:15px;padding:13px;min-width:0}.player.active{border-color:var(--green);box-shadow:0 0 0 1px #a4e8b355}.player.folded{opacity:.55}.playerhead{display:flex;justify-content:space-between;gap:8px;align-items:center}.name{font-weight:850;font-size:16px;overflow-wrap:anywhere}.balance{font-size:25px;font-weight:950;color:var(--green);margin-top:8px;font-variant-numeric:tabular-nums}.statrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.stat{background:#0e1814;border:1px solid var(--line);border-radius:9px;padding:5px 8px;color:var(--muted);font-size:11px}.stat b{color:var(--text)}
+.table{margin:14px 0;background:radial-gradient(ellipse,#28563f,#153528 66%,#10251d);border:5px solid #755b37;border-radius:26px;padding:21px 14px;text-align:center;box-shadow:inset 0 0 0 2px #ffffff12,0 12px 30px #0004}.potlabel{font-size:11px;color:#c3d9ca;letter-spacing:.14em;text-transform:uppercase}.pot{font-size:36px;font-weight:950;margin:0 0 4px}.stage{display:inline-block;border:1px solid #9fc5a855;border-radius:99px;padding:5px 11px;font-size:12px;color:#d4ead9}.turnbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.notice{padding:11px 12px;background:#0e1914;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:13px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.log{max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:6px}.logitem{font-size:12px;color:var(--muted);padding:7px 9px;border-radius:8px;background:#0e1914}
+.rankgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.rank{display:flex;align-items:center;gap:10px;background:#101b16;border:1px solid var(--line);border-radius:12px;padding:9px;min-width:0}.ranknum{color:var(--gold);font-weight:950;font-size:15px;width:19px}.ranktext{min-width:0;flex:1}.ranktext strong{font-size:13px;display:block}.ranktext small{font-size:11px;color:var(--muted)}.cards{display:flex;gap:3px;flex-shrink:0}.playingcard{width:29px;height:40px;background:#f8f6ed;color:#18231e;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:13px;box-shadow:0 1px 3px #0005;line-height:1.05}.playingcard.red{color:#c43b36}.playingcard small{font-size:10px}.helpbox{border:1px solid #668a70;background:#14261c;border-radius:13px;padding:12px;margin-top:12px}.helpbox strong{color:var(--green)}.helpbox p{margin:5px 0 0;color:#d0ded2;font-size:13px}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:18px;z-index:5}.modal.show{display:grid}.modalbox{max-width:430px;width:100%;text-align:center;background:#17251f;border:1px solid var(--green);border-radius:22px;padding:28px;box-shadow:0 20px 80px #0009;animation:pop .35s ease}.winner{font-size:30px;font-weight:950;color:var(--green);margin:8px}@keyframes pop{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
+@media(max-width:650px){.wrap{padding:15px 11px 35px}.setupgrid,.controls,.rankgrid{grid-template-columns:1fr}.balance{font-size:23px}.table{padding:17px 9px}}
+
+.guidegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0 20px}
+.guidecard,.rankrow{background:#0e1914;border:1px solid var(--line);border-radius:12px;padding:12px}
+.guidecard p,.rankrow p{font-size:13px;color:var(--muted);margin:7px 0 0}
+.guidecard b,.rankrow b{color:var(--green)}
+.example{border-left:3px solid var(--gold);padding-left:9px;color:#e8d7a5!important}
+.guide-steps{padding-left:23px}
+.guide-steps li{margin:10px 0;padding-left:4px}
+.guide-ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:9px;margin:10px 0 20px}
+.cards{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;color:#f4dfaa;font-weight:800;font-size:13px;margin-top:8px;letter-spacing:.03em;padding-bottom:2px}
+#guide h2{margin-top:24px}
+
+
+.pot-seats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px auto 10px;position:relative;z-index:1}
+.pot-seat{border:1px solid #ffffff40;background:#0b2118aa;border-radius:999px;padding:4px 10px;font-size:11px;color:#e5f3e8}
+.pot-seat b{color:#f4d98c;margin-right:4px}
+.player{position:relative}
+.chip-flight-layer{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.flying-chip{position:fixed;left:0;top:0;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:950;color:#fff8d9;border:3px dashed #fff8d9;background:radial-gradient(circle at 35% 30%,#f5d77d,#a87825 72%);box-shadow:0 3px 8px #0008;z-index:21;pointer-events:none;animation:chipTravel .72s cubic-bezier(.2,.75,.25,1) forwards}
+.flying-chip.blue{background:radial-gradient(circle at 35% 30%,#9bd5ff,#2868a8 72%);border-color:#e4f4ff}
+.flying-chip.green{background:radial-gradient(circle at 35% 30%,#a5e8b3,#27824c 72%);border-color:#eaffee}
+@keyframes chipTravel{0%{transform:translate(0,0) scale(.65) rotate(0deg);opacity:0}12%{opacity:1}75%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.12) rotate(260deg);opacity:0}}
+.pot{position:relative;z-index:1}
+.rankrow .cards{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important}
+
+</style></head>
+<body>
+<div class="wrap">
+<header class="top"><div><div class="brand">♠ HOLD'EM <span>TABLE</span></div><div class="sub">Texas Hold'em · kartu fisik + chip virtual</div></div><div class="pill">MONOPOLY MONEY EDITION</div></header>
+
+<section id="setup" class="panel">
+ <div class="setuphero"><div class="suit">♠ ♥ ♦ ♣</div><h1>Siapkan meja</h1><p>Atur jumlah pemain dan modal awal. Kartu dimainkan dengan dek remi asli, sementara website mengelola chip, taruhan, dan giliran.</p></div>
+ <div class="setupgrid">
+  <div class="field"><label for="playerCount">Jumlah pemain</label><select id="playerCount"><option value="2">2 pemain</option><option value="3">3 pemain</option><option value="4">4 pemain</option><option value="5">5 pemain</option><option value="6">6 pemain</option></select></div>
+  <div class="field"><label for="startingMoney">Modal awal per pemain</label><input id="startingMoney" type="number" min="100" step="100" value="25000"></div>
+ </div>
+ <div class="note">Blind standar: Small Blind 100 dan Big Blind 200. Posisi blind berpindah setiap ronde supaya adil. Semua saldo hanya chip permainan, bukan uang asli.</div>
+ <div class="actions" style="margin-top:12px"><button class="primary startbtn" onclick="startGame()">▶ PLAY</button><button class="quiet" style="width:100%" onclick="openGuide()">📖 Baca Buku Panduan</button></div>
+</section>
+
+<section id="game">
+ <div class="turnbar"><div><div class="tiny">MEJA PERMAINAN</div><strong id="gameTitle">2 pemain</strong></div><div class="actions"><button class="quiet" onclick="openGuide()">📖 Panduan</button><button class="quiet" onclick="backToSetup()">⚙ Pengaturan awal</button><button class="danger" onclick="resetGame()">Reset saldo</button></div></div>
+ <section class="players" id="players"></section>
+ <section class="table"><div class="potlabel">TOTAL POT</div><div class="pot" id="pot">0</div><div class="pot-seats" id="potSeats" aria-label="Posisi pemain di meja"></div><div class="chip-flight-layer" id="chipFlightLayer"></div><div class="stage" id="stage">Pre-Flop</div><div class="tiny" id="tablehint" style="color:#d1e3d6;margin-top:9px">Mulai ronde untuk memasang blind.</div></section>
+ <div class="turnbar"><div><div class="tiny">GILIRAN SEKARANG</div><strong id="turnlabel">Player A</strong></div><div class="actions"><button onclick="nextTurn()">Pindah giliran ↔</button><button class="primary" onclick="nextStage()">Tahap berikutnya →</button></div></div>
+
+ <section class="panel">
+  <h2>Aksi pemain</h2>
+  <div class="controls">
+   <div class="field"><label>Pemain yang bertindak</label><select id="activeSelect" onchange="setActive(+this.value)"></select></div>
+   <div class="field"><label>Nominal untuk Bet / Raise</label><input id="amount" type="number" min="1" step="100" value="200"></div>
+  </div>
+  <div class="actions">
+   <button onclick="doCheck()">✓ Check</button><button class="primary" onclick="doBet()">Bet</button><button onclick="doCall()">Call</button><button class="gold" onclick="doRaise()">Raise</button><button class="danger" onclick="doFold()">Fold</button><button class="quiet" onclick="doAllIn()">All-in</button>
+  </div>
+  <div class="helpbox" id="turnHelp"><strong>Opsi yang tersedia</strong><p>Mulai ronde untuk melihat pilihan sesuai situasi taruhan.</p></div>
+  <div class="notice" id="callinfo" style="margin-top:10px">Belum ada taruhan aktif.</div>
+  <h3 style="margin-top:16px">Tentukan pemenang setelah showdown</h3>
+  <div class="actions" id="winnerButtons"></div>
+  <div class="tiny" style="margin-top:7px">Tekan nama pemain yang menang setelah membandingkan kombinasi kartu fisik. Pot otomatis masuk ke saldo pemenang.</div>
+ </section>
+
+ <section class="players" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
+  <div class="panel"><h2>Pengaturan ronde</h2><div class="controls"><div class="field"><label>Small Blind</label><input id="sb" type="number" min="0" value="100"></div><div class="field"><label>Big Blind</label><input id="bb" type="number" min="1" value="200"></div></div><div class="actions"><button class="primary" onclick="startHand()">Mulai ronde baru + Blind</button><button class="gold" onclick="splitPot()">Split pot</button></div></div>
+  <div class="panel"><h2>Riwayat aksi</h2><div class="log" id="log"><div class="logitem">Meja siap.</div></div></div>
+ </section>
+
+ <section class="panel" style="margin-top:14px"><h2>Urutan kombinasi kartu</h2><p class="tiny">Contoh kartu di bawah hanya ilustrasi. Cocokkan 5 kartu terbaik dari 2 kartu tangan dan 5 kartu komunitas.</p><div class="rankgrid">
+  <div class="rank"><span class="ranknum">1</span><div class="cards"><span class="playingcard red">10<small>♥</small></span><span class="playingcard red">J<small>♥</small></span><span class="playingcard red">Q<small>♥</small></span><span class="playingcard red">K<small>♥</small></span><span class="playingcard red">A<small>♥</small></span></div><div class="ranktext"><strong>Royal Flush</strong><small>10-J-Q-K-A satu jenis</small></div></div>
+  <div class="rank"><span class="ranknum">2</span><div class="cards"><span class="playingcard">5<small>♣</small></span><span class="playingcard">6<small>♣</small></span><span class="playingcard">7<small>♣</small></span><span class="playingcard">8<small>♣</small></span><span class="playingcard">9<small>♣</small></span></div><div class="ranktext"><strong>Straight Flush</strong><small>Lima berurutan, satu jenis</small></div></div>
+  <div class="rank"><span class="ranknum">3</span><div class="cards"><span class="playingcard red">K<small>♥</small></span><span class="playingcard">K<small>♣</small></span><span class="playingcard">K<small>♠</small></span><span class="playingcard red">K<small>♦</small></span></div><div class="ranktext"><strong>Four of a Kind</strong><small>Empat kartu angka sama</small></div></div>
+  <div class="rank"><span class="ranknum">4</span><div class="cards"><span class="playingcard">Q<small>♠</small></span><span class="playingcard red">Q<small>♥</small></span><span class="playingcard">Q<small>♣</small></span><span class="playingcard red">8<small>♦</small></span><span class="playingcard">8<small>♠</small></span></div><div class="ranktext"><strong>Full House</strong><small>Tiga sejenis + satu pair</small></div></div>
+  <div class="rank"><span class="ranknum">5</span><div class="cards"><span class="playingcard red">2<small>♦</small></span><span class="playingcard red">5<small>♦</small></span><span class="playingcard red">8<small>♦</small></span><span class="playingcard red">J<small>♦</small></span><span class="playingcard red">K<small>♦</small></span></div><div class="ranktext"><strong>Flush</strong><small>Lima kartu satu jenis</small></div></div>
+  <div class="rank"><span class="ranknum">6</span><div class="cards"><span class="playingcard">4<small>♠</small></span><span class="playingcard red">5<small>♥</small></span><span class="playingcard">6<small>♣</small></span><span class="playingcard red">7<small>♦</small></span><span class="playingcard">8<small>♠</small></span></div><div class="ranktext"><strong>Straight</strong><small>Lima angka berurutan</small></div></div>
+  <div class="rank"><span class="ranknum">7</span><div class="cards"><span class="playingcard">9<small>♠</small></span><span class="playingcard red">9<small>♥</small></span><span class="playingcard">9<small>♣</small></span></div><div class="ranktext"><strong>Three of a Kind</strong><small>Tiga kartu angka sama</small></div></div>
+  <div class="rank"><span class="ranknum">8</span><div class="cards"><span class="playingcard">A<small>♠</small></span><span class="playingcard red">A<small>♥</small></span><span class="playingcard">7<small>♣</small></span><span class="playingcard red">7<small>♦</small></span></div><div class="ranktext"><strong>Two Pair</strong><small>Dua pasang kartu</small></div></div>
+  <div class="rank"><span class="ranknum">9</span><div class="cards"><span class="playingcard">J<small>♠</small></span><span class="playingcard red">J<small>♥</small></span></div><div class="ranktext"><strong>One Pair</strong><small>Satu pasang kartu</small></div></div>
+  <div class="rank"><span class="ranknum">10</span><div class="cards"><span class="playingcard">A<small>♠</small></span><span class="playingcard red">K<small>♥</small></span><span class="playingcard">8<small>♣</small></span></div><div class="ranktext"><strong>High Card</strong><small>Tidak ada kombinasi lain</small></div></div>
+ </div></section>
+</section>
+<footer>Permainan santai menggunakan chip virtual tanpa nilai uang asli.</footer>
+</div>
+<div class="modal" id="modal"><div class="modalbox"><div style="font-size:28px">✦ ♠ ✦</div><div class="tiny">PEMENANG RONDE</div><div class="winner" id="winnertext">PLAYER WINS!</div><div class="tiny" id="winnerdetail"></div><div class="actions" style="justify-content:center;margin-top:18px"><button class="primary" onclick="closeModal()">Tutup</button><button onclick="startHand();closeModal()">Ronde berikutnya</button></div></div></div>
+
+<section id="guide" class="panel" style="display:none;margin-top:18px">
+ <div class="turnbar">
+  <div><div class="tiny">PANDUAN PEMULA</div><h1 style="margin:3px 0">Buku Panduan Texas Hold’em</h1><div class="sub">Bahasa sederhana, dari awal sampai selesai satu ronde.</div></div>
+  <button class="quiet" onclick="closeGuide()">✕ Tutup panduan</button>
+ </div>
+ <div class="note"><b>Tujuan permainan:</b> Menang dengan membuat kombinasi 5 kartu paling kuat, atau membuat semua pemain lain Fold. Kita memakai chip permainan/uang monopoli saja, bukan uang asli.</div>
+ <h2>1. Kenali kartu dan meja</h2>
+ <div class="guidegrid">
+  <div class="guidecard"><b>♠ ♥ ♦ ♣ Dek remi</b><p>Satu dek berisi 52 kartu. Ada 4 jenis lambang: sekop ♠, hati ♥, wajik ♦, dan keriting ♣. Setiap lambang punya angka 2 sampai 10, lalu J, Q, K, dan A.</p></div>
+  <div class="guidecard"><b>Kartu pribadi (Hole Cards)</b><p>Setiap pemain mendapat 2 kartu yang hanya boleh dilihat dirinya sendiri. Simpan kartu ini dengan tertutup.</p></div>
+  <div class="guidecard"><b>Kartu bersama (Community Cards)</b><p>Kartu yang dibuka di tengah meja dan boleh dipakai semua pemain. Pada akhir ronde jumlahnya ada 5.</p></div>
+  <div class="guidecard"><b>Pot</b><p>Pot adalah kumpulan semua chip taruhan di tengah meja. Pemenang ronde mengambil Pot.</p></div>
+ </div>
+ <h2>2. Urutan satu ronde</h2>
+ <p>Nama tahap yang benar adalah <b>Flop</b> (bukan “flip”). Ada 4 tahap taruhan setelah kartu pribadi dibagikan:</p>
+ <ol class="guide-steps">
+  <li><b>Pre-Flop</b> — Setiap pemain mendapat 2 kartu tertutup. Small Blind dan Big Blind memasukkan taruhan wajib. Pemain mulai mengambil giliran untuk bertindak.</li>
+  <li><b>Flop</b> — Dealer membuka 3 kartu bersama di tengah meja. Pemain melihat apakah kartunya mulai menjadi kombinasi bagus, lalu ronde taruhan berlangsung.</li>
+  <li><b>Turn</b> — Dealer membuka 1 kartu bersama lagi. Sekarang ada 4 kartu bersama. Pemain mendapat kesempatan taruhan lagi.</li>
+  <li><b>River</b> — Dealer membuka kartu bersama ke-5. Ini kartu terakhir yang dibuka. Setelah itu ada ronde taruhan terakhir.</li>
+  <li><b>Showdown</b> — Jika masih ada 2 pemain atau lebih, semua pemain yang tersisa membuka kartu. Bandingkan kombinasi 5 kartu; yang paling kuat menang.</li>
+ </ol>
+ <div class="note"><b>Catatan:</b> Kalau semua pemain kecuali satu orang melakukan Fold, ronde langsung selesai. Pemain yang tersisa menang Pot tanpa harus membuka kartunya. Jadi Showdown tidak selalu terjadi.</div>
+ <h2>3. Arti semua tombol tindakan</h2>
+ <div class="guidegrid">
+  <div class="guidecard"><b>Check</b><p>Lewat giliran tanpa menambah chip. Hanya boleh jika belum ada taruhan yang harus kamu samakan pada ronde taruhan itu.</p><p class="example">Contoh: taruhan saat ini 0. Kamu memilih Check.</p></div>
+  <div class="guidecard"><b>Bet</b><p>Memulai taruhan dengan memasukkan chip. Dipakai jika belum ada pemain yang bertaruh pada ronde taruhan tersebut.</p><p class="example">Contoh: belum ada taruhan, kamu Bet 500.</p></div>
+  <div class="guidecard"><b>Call</b><p>Menyamakan taruhan tertinggi yang sedang berlaku. Kamu hanya menambah kekurangan chipmu.</p><p class="example">Contoh: taruhan tertinggi 500, kamu sudah memasukkan 200, jadi Call menambah 300.</p></div>
+  <div class="guidecard"><b>Raise</b><p>Menaikkan jumlah taruhan. Kamu membayar sampai jumlah taruhanmu lebih tinggi daripada taruhan sebelumnya.</p><p class="example">Contoh: taruhan 500, kamu Raise menjadi 1.000.</p></div>
+  <div class="guidecard"><b>Fold</b><p>Menyerah dari ronde ini. Kartu ditutup dan kamu tidak bisa lagi memenangkan Pot ronde tersebut. Chip yang sudah kamu masukkan tetap berada di Pot.</p></div>
+  <div class="guidecard"><b>All-in</b><p>Memasukkan semua chip yang masih kamu punya ke taruhan. Kamu tidak bisa bertaruh lebih dari saldo sendiri. Jika pemain lain punya chip lebih banyak, bisa terbentuk Pot samping (Side Pot).</p></div>
+ </div>
+ <h2>4. Blind, dealer, dan giliran</h2>
+ <ul>
+  <li><b>Dealer Button:</b> penanda posisi dealer. Setelah satu ronde selesai, posisinya berpindah satu pemain searah jarum jam.</li>
+  <li><b>Small Blind (SB):</b> pemain di sebelah kiri dealer (untuk permainan 3 pemain atau lebih), membayar blind kecil.</li>
+  <li><b>Big Blind (BB):</b> pemain di sebelah kiri Small Blind, membayar blind besar.</li>
+  <li><b>Blind:</b> taruhan wajib sebelum kartu dibagikan agar selalu ada chip di Pot. Contoh SB 100 dan BB 200.</li>
+  <li><b>Pre-Flop:</b> giliran pertama dimulai dari pemain di sebelah kiri Big Blind.</li>
+  <li><b>Setelah Flop:</b> giliran dimulai dari pemain aktif pertama di sebelah kiri dealer.</li>
+ </ul>
+ <div class="note">Kalau hanya 2 pemain (Heads-Up), aturan posisi sedikit berbeda: dealer juga menjadi Small Blind, pemain satunya Big Blind. Pre-Flop dealer/SB bertindak lebih dulu; setelah Flop, Big Blind bertindak lebih dulu.</div>
+ <h2>5. Urutan kombinasi kartu (terkuat ke terlemah)</h2>
+ <p>Gunakan <b>5 kartu terbaik</b> dari gabungan 2 kartu pribadi dan 5 kartu bersama. Tidak harus memakai kedua kartu pribadi; boleh memakai satu atau bahkan tidak memakai keduanya.</p>
+ <div class="guide-ranks">
+  <div class="rankrow"><b>1. Royal Flush</b><span class="cards">10 ♥ J ♥ Q ♥ K ♥ A ♥</span><p>Lima kartu berurutan 10 sampai A, semuanya berlambang sama. Ini yang paling kuat.</p></div>
+  <div class="rankrow"><b>2. Straight Flush</b><span class="cards">5 ♣ 6 ♣ 7 ♣ 8 ♣ 9 ♣</span><p>Lima angka berurutan dan semua lambangnya sama.</p></div>
+  <div class="rankrow"><b>3. Four of a Kind</b><span class="cards">9 ♠ 9 ♥ 9 ♦ 9 ♣ K ♥</span><p>Empat kartu dengan angka yang sama.</p></div>
+  <div class="rankrow"><b>4. Full House</b><span class="cards">Q ♠ Q ♥ Q ♦ 4 ♣ 4 ♥</span><p>Tiga kartu seangka ditambah sepasang kartu seangka lainnya.</p></div>
+  <div class="rankrow"><b>5. Flush</b><span class="cards">2 ♦ 5 ♦ 8 ♦ J ♦ K ♦</span><p>Lima kartu dengan lambang sama, tidak harus berurutan.</p></div>
+  <div class="rankrow"><b>6. Straight</b><span class="cards">4 ♠ 5 ♥ 6 ♦ 7 ♣ 8 ♥</span><p>Lima angka berurutan, lambangnya boleh berbeda. A bisa menjadi angka terendah dalam A-2-3-4-5 atau tertinggi dalam 10-J-Q-K-A.</p></div>
+  <div class="rankrow"><b>7. Three of a Kind</b><span class="cards">7 ♠ 7 ♥ 7 ♦ K ♣ 2 ♥</span><p>Tiga kartu dengan angka yang sama.</p></div>
+  <div class="rankrow"><b>8. Two Pair</b><span class="cards">J ♠ J ♥ 3 ♦ 3 ♣ A ♥</span><p>Dua pasang angka yang sama.</p></div>
+  <div class="rankrow"><b>9. One Pair</b><span class="cards">A ♠ A ♥ 8 ♦ 5 ♣ 2 ♥</span><p>Satu pasang kartu dengan angka yang sama.</p></div>
+  <div class="rankrow"><b>10. High Card</b><span class="cards">A ♠ J ♥ 8 ♦ 5 ♣ 2 ♥</span><p>Tidak punya kombinasi di atas. Nilai kartu tertinggi yang menentukan.</p></div>
+ </div>
+ <h2>6. Bagaimana menentukan pemenang?</h2>
+ <ol>
+  <li>Ambil 5 kartu terbaik milik setiap pemain yang belum Fold.</li>
+  <li>Bandingkan jenis kombinasi berdasarkan urutan di atas.</li>
+  <li>Jika jenis kombinasinya sama, bandingkan nilai kartunya. Misalnya Pair A mengalahkan Pair K.</li>
+  <li>Jika masih sama persis, bandingkan kartu pendamping (disebut <b>kicker</b>) satu per satu.</li>
+  <li>Jika lima kartu terbaik benar-benar sama, Pot dibagi rata. Ini disebut <b>Split Pot</b>.</li>
+ </ol>
+ <h2>7. Istilah penting lainnya</h2>
+ <div class="guidegrid">
+  <div class="guidecard"><b>Street</b><p>Satu tahap permainan: Pre-Flop, Flop, Turn, atau River.</p></div>
+  <div class="guidecard"><b>Dealer</b><p>Orang yang membagikan kartu. Dalam permainan rumahan, tugas ini bisa bergantian.</p></div>
+  <div class="guidecard"><b>Kicker</b><p>Kartu tambahan untuk menentukan siapa menang jika kombinasi utama sama.</p></div>
+  <div class="guidecard"><b>Side Pot</b><p>Pot tambahan jika pemain All-in dengan jumlah chip lebih sedikit daripada pemain lain.</p></div>
+  <div class="guidecard"><b>Heads-Up</b><p>Permainan yang hanya diikuti dua pemain.</p></div>
+  <div class="guidecard"><b>Split Pot</b><p>Pot dibagi di antara pemain yang memiliki 5 kartu terbaik yang sama kuat.</p></div>
+  <div class="guidecard"><b>Burn Card</b><p>Kartu teratas yang disisihkan tertutup oleh dealer sebelum membuka Flop, Turn, dan River. Ini kebiasaan standar untuk permainan kartu fisik.</p></div>
+  <div class="guidecard"><b>Showdown</b><p>Tahap membuka kartu untuk membandingkan siapa yang punya kombinasi terbaik.</p></div>
+ </div>
+ <h2>8. Contoh ronde sederhana</h2>
+ <div class="note">
+  <b>Contoh:</b> Ada 3 pemain. SB memasukkan 100 dan BB memasukkan 200. Keduanya masuk ke Pot, jadi Pot awal 300. Setelah kartu dibagikan, pemain bergiliran memilih Fold, Call, atau Raise (atau Check jika tidak ada taruhan yang harus disamakan). Lalu dealer membuka Flop (3 kartu), Turn (1 kartu), dan River (1 kartu), dengan kesempatan taruhan di setiap tahap. Jika masih ada beberapa pemain setelah taruhan terakhir, lakukan Showdown dan bandingkan 5 kartu terbaik.
+ </div>
+ <p class="sub" style="margin-top:14px">Tips pemula: jangan buru-buru menekan tombol. Baca dulu apakah sudah ada taruhan, lihat jumlah chip yang perlu dibayar, lalu pilih tindakan yang kamu pahami.</p>
+ <button class="primary" onclick="closeGuide()">Saya mengerti — kembali ke meja</button>
+</section>
+
+<script>
+function openGuide(){document.getElementById("setup").style.display="none";document.getElementById("game").style.display="none";document.getElementById("guide").style.display="block";window.scrollTo(0,0)}
+function closeGuide(){document.getElementById("guide").style.display="none";if(players.length){document.getElementById("game").style.display="block"}else{document.getElementById("setup").style.display="block"}window.scrollTo(0,0)}
+const fmt=n=>Math.max(0,Math.floor(n)).toLocaleString('id-ID');
+const stageNames=['Pre-Flop','Flop','Turn','River','Showdown'];
+let players=[],pot=0,active=0,currentBet=0,stage=0,handStarted=false,dealer=0,handNo=0,startingStack=25000;
+function startGame(){
+ const count=+document.getElementById('playerCount').value,stack=Math.floor(+document.getElementById('startingMoney').value);
+ if(!Number.isFinite(stack)||stack<100){alert('Modal awal minimal 100 chip.');return}
+ startingStack=stack;players=Array.from({length:count},(_,i)=>({name:'Player '+String.fromCharCode(65+i),balance:stack,contrib:0,status:'Aktif'}));
+ pot=0;active=0;currentBet=0;stage=0;handStarted=false;dealer=0;handNo=0;
+ document.getElementById('setup').style.display='none';document.getElementById('game').style.display='block';document.getElementById('gameTitle').textContent=count+' pemain';document.getElementById('log').innerHTML='';log('Meja dibuat dengan '+count+' pemain dan modal '+fmt(stack)+' chip per pemain.');render();
+}
+function backToSetup(){if(handStarted&&pot>0&&!confirm('Ronde sedang berjalan. Kembali ke pengaturan akan membatalkan pot. Lanjutkan?'))return;document.getElementById('game').style.display='none';document.getElementById('setup').style.display='block'}
+function render(){
+ const pbox=document.getElementById('players');pbox.innerHTML=players.map((p,i)=>`<div id="player-card-${i}" class="player ${i===active&&handStarted?'active':''} ${p.status==='Fold'?'folded':''}"><div class="playerhead"><div><div class="tiny">${i===dealer?'DEALER BUTTON':'PEMAIN '+(i+1)}</div><div class="name">${escapeHTML(p.name)}</div></div><button class="quiet" onclick="renamePlayer(${i})">✎</button></div><div class="balance">${fmt(p.balance)}</div><div class="tiny">Saldo chip</div><div class="statrow"><div class="stat">Kontribusi <b>${fmt(p.contrib)}</b></div><div class="stat">Status <b>${p.status}</b></div></div></div>`).join('');
+ const sel=document.getElementById('activeSelect');sel.innerHTML=players.map((p,i)=>`<option value="${i}">${escapeHTML(p.name)}${p.status==='Fold'?' (Fold)':''}</option>`).join('');sel.value=active;
+ document.getElementById('pot').textContent=fmt(pot);
+ document.getElementById('potSeats').innerHTML=players.map((p,i)=>'<span class="pot-seat"><b>'+String.fromCharCode(65+i)+'</b>'+escapeHTML(p.name)+'</span>').join('');
+ document.getElementById('stage').textContent=stageNames[stage];document.getElementById('turnlabel').textContent=players[active]?.name||'—';
+ document.getElementById('tablehint').textContent=handStarted?'Gunakan kartu remi asli. Website mengelola chip dan giliran.':'Tekan “Mulai ronde baru + Blind” untuk memulai.';
+ document.getElementById('callinfo').textContent=handStarted?`Taruhan tertinggi ronde ini: ${fmt(currentBet)} · ${players[active].name} perlu ${fmt(Math.max(0,currentBet-players[active].contrib))} untuk Call.`:'Belum ada taruhan aktif.';
+ document.getElementById('winnerButtons').innerHTML=players.map((p,i)=>`<button class="primary" onclick="award(${i})">🏆 ${escapeHTML(p.name)} menang</button>`).join('');
+ updateHelp();
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function log(msg){const el=document.getElementById('log'),d=document.createElement('div');d.className='logitem';d.textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' — '+msg;el.prepend(d)}
+function setActive(i){active=i;render()}
+function nextTurn(){active=(active+1)%players.length;let tries=0;while(players[active].status!=='Aktif'&&tries++<players.length)active=(active+1)%players.length;render()}
+function amount(){const n=Number(document.getElementById('amount').value);return Number.isFinite(n)&&n>0?Math.floor(n):0}
+function animateChips(fromEl,toEl,kind='green'){
+ if(!fromEl||!toEl)return;
+ const a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();
+ const layer=document.getElementById('chipFlightLayer');if(!layer)return;
+ for(let k=0;k<4;k++){
+  const chip=document.createElement('div');chip.className='flying-chip '+(k%3===0?'blue':kind);
+  chip.textContent='●';
+  chip.style.left=(a.left+a.width/2-12+(Math.random()*16-8))+'px';
+  chip.style.top=(a.top+a.height/2-12+(Math.random()*12-6))+'px';
+  chip.style.setProperty('--dx',(b.left+b.width/2-(a.left+a.width/2)+(Math.random()*24-12))+'px');
+  chip.style.setProperty('--dy',(b.top+b.height/2-(a.top+a.height/2)+(Math.random()*18-9))+'px');
+  chip.style.animationDelay=(k*55)+'ms';layer.appendChild(chip);
+  setTimeout(()=>chip.remove(),950);
+ }
+}
+function take(i,n){
+ n=Math.min(Math.max(0,n),players[i].balance);
+ animateChips(document.getElementById('player-card-'+i),document.getElementById('pot'),'green');
+ players[i].balance-=n;players[i].contrib+=n;pot+=n;return n
+}
+function livePlayers(){return players.map((p,i)=>p.status==='Aktif'?i:-1).filter(i=>i>=0)}
+function ensure(){if(!handStarted){alert('Mulai ronde baru terlebih dahulu.');return false}if(players[active].status!=='Aktif'){alert('Pemain ini sudah Fold. Pilih pemain yang masih aktif.');return false}return true}
+function startHand(){
+ if(players.length<2)return;if(players.filter(p=>p.balance>0).length<2){alert('Kurang dari dua pemain memiliki chip. Reset saldo untuk bermain lagi.');return}
+ pot=0;currentBet=0;stage=0;players.forEach(p=>{p.contrib=0;p.status=p.balance>0?'Aktif':'Eliminasi'});handStarted=true;handNo++;
+ const sb=Math.max(0,Math.floor(+document.getElementById('sb').value||0)),bb=Math.max(1,Math.floor(+document.getElementById('bb').value||1));
+ const sbIndex=dealer,bbIndex=nextEligible(dealer),a=take(sbIndex,sb),b=take(bbIndex,bb);currentBet=Math.max(a,b);
+ // Pre-flop: first action is the player after the big blind.
+ active=nextEligible(bbIndex);log(`Ronde ${handNo}: ${players[sbIndex].name} Small Blind ${fmt(a)}, ${players[bbIndex].name} Big Blind ${fmt(b)}.`);render();
+}
+function nextEligible(from){let i=from;for(let k=0;k<players.length;k++){i=(i+1)%players.length;if(players[i].balance>0&&players[i].status!=='Fold')return i}return from}
+function updateHelp(){
+ const box=document.getElementById('turnHelp');if(!handStarted){box.innerHTML='<strong>Opsi yang tersedia</strong><p>Mulai ronde baru. Setelah itu petunjuk akan menjelaskan aksi yang legal untuk pemain yang mendapat giliran.</p>';return}
+ const p=players[active],due=Math.max(0,currentBet-p.contrib),others=livePlayers().length;
+ if(p.status!=='Aktif'){box.innerHTML='<strong>Giliran tidak aktif</strong><p>Pemain ini sudah Fold. Pilih pemain yang masih aktif dari daftar pemain.</p>';return}
+ let options=due===0?'Check atau Bet': 'Call, Raise, atau Fold';
+ let detail=due===0?'Belum ada taruhan yang perlu disamai. Check melewatkan taruhan tanpa keluar dari ronde, sedangkan Bet membuka taruhan.':'Ada taruhan '+fmt(currentBet)+'. Call menambah '+fmt(due)+' agar sama; Raise menaikkan taruhan; Fold menyerah pada ronde ini.';
+ box.innerHTML=`<strong>Pilihan untuk ${escapeHTML(p.name)}: ${options}</strong><p>${detail}</p>`;
+}
+function doCheck(){if(!ensure())return;if(players[active].contrib<currentBet){alert('Belum bisa Check. Ada taruhan yang harus disamai. Pilih Call, Raise, atau Fold.');return}log(players[active].name+' Check.');nextTurn()}
+function doBet(){if(!ensure())return;if(currentBet>0){alert('Sudah ada taruhan. Gunakan Raise atau Call.');return}const n=amount();if(!n)return;if(n>players[active].balance){alert('Chip tidak cukup.');return}take(active,n);currentBet=players[active].contrib;log(players[active].name+' Bet '+fmt(n)+'.');nextTurn()}
+function doCall(){if(!ensure())return;const due=currentBet-players[active].contrib;if(due<=0){alert('Tidak ada taruhan untuk di-Call. Kamu bisa Check.');return}if(due>players[active].balance){alert('Chip tidak cukup untuk Call penuh. Gunakan All-in atau Fold.');return}take(active,due);log(players[active].name+' Call '+fmt(due)+'.');nextTurn()}
+function doRaise(){if(!ensure())return;const n=amount();if(!n)return;const due=Math.max(0,currentBet-players[active].contrib),total=due+n;if(total>players[active].balance){alert('Chip tidak cukup untuk Raise sebesar itu.');return}take(active,total);currentBet=players[active].contrib;log(players[active].name+' Raise; total kontribusi ronde menjadi '+fmt(currentBet)+'.');nextTurn()}
+function doFold(){if(!ensure())return;const loser=active;players[loser].status='Fold';log(players[loser].name+' Fold.');const alive=livePlayers();if(alive.length===1)settle(alive[0],'menang karena semua lawan Fold');else nextTurn()}
+function doAllIn(){if(!ensure())return;const n=players[active].balance;if(n<=0)return;take(active,n);currentBet=Math.max(currentBet,players[active].contrib);log(players[active].name+' All-in '+fmt(n)+'.');nextTurn()}
+function nextStage(){
+ if(!handStarted){alert('Mulai ronde terlebih dahulu.');return}
+ if(stage>=3){stage=4;log('Showdown. Bandingkan kombinasi kartu, lalu pilih pemenang.');render();return}
+ const alive=livePlayers(),notMatched=alive.filter(i=>players[i].balance>0&&players[i].contrib!==currentBet);
+ if(notMatched.length){alert('Belum semua pemain aktif menyamai taruhan. Pemain yang belum Call harus Call, Raise, atau Fold.');return}
+ stage++;players.forEach(p=>p.contrib=0);currentBet=0;active=nextEligible(dealer);log('Lanjut ke '+stageNames[stage]+'. Betting ronde baru dimulai.');render();
+}
+function settle(winner,reason){const won=pot;players[winner].balance+=pot;pot=0;players.forEach(p=>p.contrib=0);currentBet=0;handStarted=false;log(players[winner].name+' memenangkan '+fmt(won)+' chip ('+reason+').');dealer=(dealer+1)%players.length;render();animateChips(document.getElementById('pot'),document.getElementById('player-card-'+winner),'gold');showWinner(winner,won)}
+function award(winner){if(!handStarted||pot===0){alert('Belum ada pot untuk dibagikan. Mulai ronde dan lakukan taruhan dahulu.');return}if(players[winner].status==='Fold'){alert('Pemain yang Fold tidak bisa dipilih sebagai pemenang.');return}if(!confirm('Konfirmasi '+players[winner].name+' menang dan menerima pot '+fmt(pot)+'?'))return;settle(winner,'showdown')}
+function splitPot(){if(!handStarted||pot===0){alert('Belum ada pot untuk dibagi.');return}const alive=livePlayers();if(alive.length<2){alert('Split pot hanya untuk hasil seri antara pemain yang masih aktif.');return}const share=Math.floor(pot/alive.length),rem=pot-share*alive.length,total=pot;alive.forEach((i,k)=>players[i].balance+=share+(k===0?rem:0));pot=0;players.forEach(p=>p.contrib=0);currentBet=0;handStarted=false;log('Pot '+fmt(total)+' dibagi rata kepada pemain yang seri.');dealer=(dealer+1)%players.length;render();alive.forEach(i=>animateChips(document.getElementById('pot'),document.getElementById('player-card-'+i),'gold'));showWinner(-1,total)}
+function showWinner(w,n){document.getElementById('winnertext').textContent=w<0?'SPLIT POT!':players[w].name.toUpperCase()+' WINS!';document.getElementById('winnerdetail').textContent=w<0?'Pot '+fmt(n)+' dibagi rata.':players[w].name+' mendapatkan '+fmt(n)+' chip.';document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function renamePlayer(i){const v=prompt('Nama pemain:',players[i].name);if(v&&v.trim()){players[i].name=v.trim().slice(0,24);render();log('Nama pemain diperbarui: '+players[i].name)}}
+function resetGame(){if(!confirm('Reset saldo semua pemain ke modal awal?'))return;players.forEach(p=>{p.balance=startingStack;p.contrib=0;p.status='Aktif'});pot=0;currentBet=0;stage=0;handStarted=false;dealer=0;handNo=0;log('Semua saldo direset ke '+fmt(startingStack)+'.');render()}
+</script></body></html>
